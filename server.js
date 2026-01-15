@@ -1,30 +1,28 @@
-const dotenv = require('dotenv');
-dotenv.config();
-const express = require('express');
+require("dotenv").config();
+
+const express = require("express");
 const app = express();
-const mongoose = require('mongoose');
-const cors = require('cors');
-const logger = require('morgan');
 
-const authRouter = require('./controllers/auth');
-const userRouter = require('./controllers/users');
+const mongoose = require("mongoose");
+const cors = require("cors");
+const logger = require("morgan");
 
 
-mongoose.connect(process.env.MONGODB_URI);
-
-mongoose.connection.on('connected', () => {
-  console.log(`Connected to MongoDB ${mongoose.connection.name}.`);
-});
+const tracksRouter = require("./controllers/tracks");
 
 app.use(cors());
 app.use(express.json());
-app.use(logger('dev'));
+app.use(logger("dev"));
 
-app.use('/auth', authRouter);
-app.use('/users',userRouter);
+app.get("/ping", (req, res) => res.send("pong"));
+app.use("/tracks", tracksRouter);
 
-
-app.listen(3000, () => {
-  console.log('The express app is ready!');
+mongoose.connect(process.env.MONGODB_URI);
+mongoose.connection.on("connected", () => {
+  console.log(`Connected to MongoDB ${mongoose.connection.name}.`);
 });
 
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`✅ The express app is ready on port ${PORT}!`);
+});
